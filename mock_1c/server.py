@@ -186,3 +186,9 @@ def get_entity_set(entity: str, request: Request, user: str = Depends(check_auth
         rows = [{f: r.get(f) for f in fields} for r in rows]
 
     return {"odata.metadata": f"{PREFIX}/$metadata#{entity}", "value": rows}
+
+
+
+
+
+
