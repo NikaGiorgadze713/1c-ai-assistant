@@ -53,3 +53,13 @@ class OneCClient:
                 break
             skip += page_size
         return rows
+
+    def get_contragent_name(self, key):
+        # 1. ask for Catalog_Контрагенты, filtered by Ref_Key = this GUID
+        contragents = self.get("Catalog_Контрагенты", {"$filter": f"Ref_Key eq guid'{key}'"})
+        # 2. if nothing came back, return None
+        if not contragents:
+            return None
+        # 3. otherwise return the Description of the first row
+        return contragents[0]["Description"]
+        
