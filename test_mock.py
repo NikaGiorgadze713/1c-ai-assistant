@@ -11,3 +11,9 @@ print(client.get_contragent_key("Alpha LLC"))
 
 print(get_account_turnover(client, "6110", "2026-09-01T00:00:00", "2026-09-30T23:59:59"))
 print(get_account_turnover(client, "1410", "2026-09-01T00:00:00", "2026-09-30T23:59:59"))
+
+
+
+all_entries = client.get_all("AccountingRegister_Хозрасчетный_RecordType", page_size=10)
+print("Entries with paging:", len(all_entries))
+print("Entries without paging:", len(client.get("AccountingRegister_Хозрасчетный_RecordType")))
