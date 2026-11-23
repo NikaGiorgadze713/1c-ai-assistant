@@ -12,18 +12,30 @@ class OneCClient:
         self.auth = (os.environ["ONEC_USER"], os.environ["ONEC_PASSWORD"])
 
     def get(self, entity, params=None):
-        r = requests.get(f"{self.base}/{entity}", params=params, auth=self.auth, timeout=20)
+        try:
+            r = requests.get(f"{self.base}/{entity}",
+                             params=params, auth=self.auth, timeout=20)
+        except requests.exceptions.ConnectionError:
+            raise ConnectionError(
+                f"Can't connect to 1C at {self.base}. Is the server running?") from None
+        if r.status_code == 401:
+            raise PermissionError(
+                "1C login failed. Check ONEC_USER and ONEC_PASSWORD in .env")
+        if r.status_code == 404:
+            raise LookupError(f"1C has no object called '{entity}'")
         r.raise_for_status()
         return r.json()["value"]
 
     def get_account_key(self, code):
-        accounts = self.get("ChartOfAccounts_Хозрасчетный", {"$filter": f"Code eq '{code}'"})
+        accounts = self.get("ChartOfAccounts_Хозрасчетный", {
+                            "$filter": f"Code eq '{code}'"})
         if not accounts:
             return None
         return accounts[0]["Ref_Key"]
 
     def get_contragent_key(self, name):
-        contragents = self.get("Catalog_Контрагенты", {"$filter": f"Description eq '{name}'"})
+        contragents = self.get("Catalog_Контрагенты", {
+                               "$filter": f"Description eq '{name}'"})
         if not contragents:
             return None
         return contragents[0]["Ref_Key"]
