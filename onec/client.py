@@ -10,6 +10,8 @@ class OneCClient:
     def __init__(self):
         self.base = os.environ["ONEC_URL"]
         self.auth = (os.environ["ONEC_USER"], os.environ["ONEC_PASSWORD"])
+        self.name_cache = {}
+        self.account_cache = {}
 
     def get(self, entity, params=None):
         try:
@@ -55,11 +57,36 @@ class OneCClient:
         return rows
 
     def get_contragent_name(self, key):
-        # 1. ask for Catalog_Контрагенты, filtered by Ref_Key = this GUID
+        if key in self.name_cache:
+            return self.name_cache[key]
+        
+
         contragents = self.get("Catalog_Контрагенты", {"$filter": f"Ref_Key eq guid'{key}'"})
-        # 2. if nothing came back, return None
+
         if not contragents:
             return None
-        # 3. otherwise return the Description of the first row
-        return contragents[0]["Description"]
+
+        if key not in self.name_cache:
+            self.name_cache[key] = contragents[0]["Description"]
+
         
+        return contragents[0]["Description"]
+
+
+    def get_account_code(self, key):
+
+        if key in self.account_cache:
+            return self.account_cache[key]
+        
+
+
+        accounts = self.get("ChartOfAccounts_Хозрасчетный", {"$filter": f"Ref_Key eq guid'{key}'"})
+
+
+        if not accounts:
+            return None
+
+        if key not in self.account_cache:
+            self.account_cache[key] = accounts[0]["Code"]
+
+        return accounts[0]["Code"]       
