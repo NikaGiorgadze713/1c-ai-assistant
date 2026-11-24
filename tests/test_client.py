@@ -1,5 +1,6 @@
 from onec.client import OneCClient
 
+
 client = OneCClient()
 
 
@@ -17,3 +18,4 @@ def test_account_key():
 
 def test_get_all_count():
     assert len(client.get_all("AccountingRegister_Хозрасчетный_RecordType", page_size=10)) == 78
+
