@@ -1,5 +1,6 @@
 from onec.client import OneCClient
 from tools.turnover import get_account_turnover
+from tools.movements import get_account_movements
 
 client = OneCClient()
 
@@ -8,3 +9,14 @@ for c in client.get("Catalog_Контрагенты"):
 
 print(client.get_account_code("1a2a73ed-562b-0f79-c374-59eef50bea63"))
 print(client.get_account_code("1a2a73ed-562b-0f79-c374-59eef50bea63"))
+
+rows = get_account_movements(client, "1410", "2026-09-01T00:00:00", "2026-09-30T23:59:59")
+print(len(rows))
+for r in rows[:4]:
+    print(r)
+
+from tools.search import find_contragent
+print(find_contragent(client, "alpha"))
+print(find_contragent(client, "llc"))
+print(find_contragent(client, "404111111"))
+print(find_contragent(client, "xyz"))
