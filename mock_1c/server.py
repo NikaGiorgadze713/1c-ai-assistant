@@ -9,6 +9,7 @@ import re
 
 from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from fastapi.responses import PlainTextResponse
 
 PREFIX = "/TestBase/odata/standard.odata"
 EMPTY = "00000000-0000-0000-0000-000000000000"
@@ -162,6 +163,22 @@ def apply_filter(rows, text):
 @app.get(PREFIX + "/")
 def service_root(user: str = Depends(check_auth)):
     return {"value": [{"name": name, "url": name} for name in ENTITIES]}
+
+
+
+@app.get(PREFIX + "/{entity}/$count", response_class=PlainTextResponse)
+def count_entity_set(entity: str, request: Request, user: str = Depends(check_auth)):
+    if entity not in ENTITIES:
+        raise HTTPException(404, f"Entity set not found: {entity}")
+
+    q = request.query_params
+    rows = ENTITIES[entity]
+
+    if "$filter" in q:
+        rows = apply_filter(rows, q["$filter"])
+
+    return str(len(rows))
+
 
 
 @app.get(PREFIX + "/{entity}")
