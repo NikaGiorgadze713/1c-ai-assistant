@@ -77,11 +77,7 @@ class OneCClient:
 
         if key in self.account_cache:
             return self.account_cache[key]
-        
-
-
         accounts = self.get("ChartOfAccounts_Хозрасчетный", {"$filter": f"Ref_Key eq guid'{key}'"})
-
 
         if not accounts:
             return None
@@ -90,3 +86,13 @@ class OneCClient:
             self.account_cache[key] = accounts[0]["Code"]
 
         return accounts[0]["Code"]       
+
+
+    def count(self, entity, filter=None):
+        params = {}
+        if filter:
+            params["$filter"] = filter
+
+        r = requests.get(f"{self.base}/{entity}/$count", params=params, auth=self.auth, timeout=20)
+        r.raise_for_status()
+        return int(r.text)
