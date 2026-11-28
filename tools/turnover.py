@@ -1,4 +1,5 @@
-REGISTER = "AccountingRegister_Хозрасчетный_RecordType"
+
+from tools.common import sum_amount
 
 
 def get_account_turnover(client, code, date_from, date_to):
@@ -8,10 +9,11 @@ def get_account_turnover(client, code, date_from, date_to):
 
     period = f"Period ge datetime'{date_from}' and Period le datetime'{date_to}'"
 
-    debit_entries = client.get(REGISTER, {"$filter": f"AccountDr_Key eq guid'{account_key}' and {period}"})
-    credit_entries = client.get(REGISTER, {"$filter": f"AccountCr_Key eq guid'{account_key}' and {period}"})
+    
 
-    debit = sum(e["Сумма"] for e in debit_entries)
-    credit = sum(e["Сумма"] for e in credit_entries)
+    debit  = sum_amount(client, f"AccountDr_Key eq guid'{account_key}' and {period}")
+    credit = sum_amount(client, f"AccountCr_Key eq guid'{account_key}' and {period}")
+
+   
 
     return {"debit": round(debit, 2), "credit": round(credit, 2)}

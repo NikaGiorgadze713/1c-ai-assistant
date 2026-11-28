@@ -27,7 +27,8 @@ from tools.query import query_odata
 
 print(query_odata(client, "Catalog_Организации"))
 
-r = query_odata(client, "AccountingRegister_Хозрасчетный_RecordType",
-                "AccountCr_Key eq guid'1a2a73ed-562b-0f79-c374-59eef50bea63' and Period ge datetime'2026-09-01T00:00:00' and Period le datetime'2026-09-30T23:59:59'",
-                "Сумма")
+r = query_odata(client, "AccountingRegister_Хозрасчетный_RecordType", "AccountCr_Key eq guid'1a2a73ed-562b-0f79-c374-59eef50bea63' and Period ge datetime'2026-09-01T00:00:00' and Period le datetime'2026-09-30T23:59:59'","Сумма")
 print(r["rows_matched"], r["sum"], len(r["sample"]), r["verified"])
+
+from tools.debt import get_contragent_debt
+print(get_contragent_debt(client, "Omega Supply", "3110"))
