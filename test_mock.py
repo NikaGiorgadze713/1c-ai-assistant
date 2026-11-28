@@ -22,3 +22,9 @@ print(find_contragent(client, "404111111"))
 print(find_contragent(client, "xyz"))
 print(client.count("Catalog_Контрагенты"))
 print(client.count("Catalog_Контрагенты", "Description eq 'Alpha LLC'"))
+
+from tools.query import query_odata
+
+print(query_odata(client, "Catalog_Контрагенты"))
+print(query_odata(client, "Catalog_Организации"))
+print(query_odata(client, "AccountingRegister_Хозрасчетный_RecordType", "AccountCr_Key eq guid'1a2a73ed-562b-0f79-c374-59eef50bea63'")) 
