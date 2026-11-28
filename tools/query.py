@@ -6,7 +6,7 @@ ALLOWED = [
 LIMIT = 50000
 
 
-def query_odata(client, entity, filter=None):
+def query_odata(client, entity, filter=None, sum_field=None):
     # check 1: is this table allowed?
     if entity not in ALLOWED:
         return {"error": f"Table '{entity}' is not allowed"}
@@ -18,4 +18,17 @@ def query_odata(client, entity, filter=None):
     if rows_matched > LIMIT:
         return {"error": "Too much data. Please narrow the question (period, account or contragent)."}
 
-    return {"rows_matched": rows_matched}
+    params = {}
+    if filter:
+        params["$filter"] = filter
+
+    rows = client.get_all(entity, params)
+    result = {"rows_matched": rows_matched, "sample": rows[:10], "verified": False}
+
+    if sum_field:
+        total = 0
+        for row in rows:
+            total += row[sum_field]
+        result["sum"] = round(total, 2)
+
+    return result
