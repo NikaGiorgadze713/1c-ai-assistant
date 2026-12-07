@@ -6,8 +6,32 @@ from tools.turnover import get_account_turnover
 from tools.movements import get_account_movements
 from tools.search import find_contragent
 from tools.query import query_odata
+from mcp.server.mcpserver.exceptions import ToolError
 
-mcp = MCPServer("1c-assistant")
+
+def run(func, *args):
+    try:
+        return func(client, *args)
+    except Exception as e:
+        raise ToolError(str(e)) from None
+
+
+mcp = MCPServer(
+    "1c-assistant",
+    instructions=(
+        "You answer accounting questions using data from 1C through these tools. "
+        "Never calculate numbers yourself: no adding, subtracting or totals of your own. "
+        "Only report numbers that a tool returned, and copy them exactly. "
+        "If a total is needed that no tool gives, use query_1c with sum_field. "
+        "Prefer the specific tools. Use query_1c only when no other tool fits, "
+        "and then say the result is not from a verified report. "
+        "If a tool returns an error, explain it to the user in simple words. "
+        "Write for an accountant, not a developer: never mention tools, functions, filters, GUIDs or code. "
+        "If totals would help the answer, get them from a tool and show them, without asking first. "
+        "Never invent data."
+    ),
+)
+
 client = OneCClient()
 
 
@@ -19,7 +43,7 @@ def search_contragent(text: str) -> list:
     text: part of the name (any case) or the tax ID, e.g. "alpha" or "404111111".
     Returns a list of {name, inn}. Empty list = nothing found, ask the user.
     If several match, ask the user which one they mean."""
-    return find_contragent(client, text)
+    return run(find_contragent,  text)
 
 
 @mcp.tool()
@@ -29,7 +53,7 @@ def contragent_debt(name: str, code: str = "1410") -> float | None:
     code: account code. Default "1410" = what a customer owes us.
     Use "3110" for suppliers: a negative result means WE owe THEM that amount.
     Returns None if the contragent does not exist."""
-    return get_contragent_debt(client, name, code)
+    return run(get_contragent_debt, name, code)
 
 
 @mcp.tool()
@@ -39,7 +63,7 @@ def account_balance(code: str, date: str) -> float | None:
     date: end of the day, format "2026-09-30T23:59:59".
     For liability and revenue accounts (3110, 6110) the result is negative; explain it in plain words.
     Returns None if the account does not exist."""
-    return get_account_balance(client, code, date)
+    return run(get_account_balance,  code, date)
 
 
 @mcp.tool()
@@ -49,7 +73,7 @@ def account_turnover(code: str, date_from: str, date_to: str) -> dict | None:
     code: account code, e.g. "6110" (revenue), "1410" (customers), "1210" (bank).
     date_from: start, format "2026-09-01T00:00:00". date_to: end, format "2026-09-30T23:59:59".
     Returns {"debit": number, "credit": number}, or None if the account does not exist."""
-    return get_account_turnover(client, code, date_from, date_to)
+    return run(get_account_turnover,  code, date_from, date_to)
 
 
 @mcp.tool()
@@ -60,7 +84,7 @@ def account_movements(code: str, date_from: str, date_to: str) -> list | None:
     date_from: start, format "2026-09-01T00:00:00". date_to: end, format "2026-09-30T23:59:59".
     Each row has: date, side ("debit" or "credit"), amount, contragent, other_account.
     Returns None if the account does not exist."""
-    return get_account_movements(client, code, date_from, date_to)
+    return run(get_account_movements,  code, date_from, date_to)
 
 
 @mcp.tool()
@@ -81,7 +105,7 @@ def query_1c(entity: str, filter: str | None = None, sum_field: str | None = Non
     sum_field: field to add up, usually "Сумма".
     Returns {rows_matched, sample (up to 10 rows), verified: false, sum}
     or {"error": ...}. If the error says too much data, ask the user to narrow the question."""
-    return query_odata(client, entity, filter, sum_field)
+    return run(query_odata,  entity, filter, sum_field)
 
 
 if __name__ == "__main__":
