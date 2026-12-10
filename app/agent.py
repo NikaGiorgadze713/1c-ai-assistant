@@ -5,6 +5,10 @@ from tools.movements import get_account_movements
 from tools.query import query_odata
 from tools.search import find_contragent
 from tools.turnover import get_account_turnover
+import anthropic 
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 client = OneCClient()
@@ -94,5 +98,32 @@ TOOL_FUNCTIONS = {"contragent_debt": get_contragent_debt,
 
 
 def run_tool(name, tool_input):
-    func= TOOL_FUNCTIONS[name]
+    func = TOOL_FUNCTIONS[name]
     return func(client, **tool_input)
+    
+
+    
+
+
+
+def ask(question):
+    ai = anthropic.Anthropic()
+    messages = [{"role": "user", "content": question}]
+
+    response = ai.messages.create(model="claude-sonnet-5-5",
+                                  max_tokens=1024,
+                                  tools=TOOLS,
+                                  messages=messages,
+                                )
+
+    if response.stop_reason == "tool_use":
+        results = []
+        for block in response.content:
+            if block.type == "tool_use":
+                result = run_tool(block.name, block.input)
+                results.append({"type": "tool_result", "tool_use_id": block.id, "content": str(result)})
+
+        messages.append({"role": "assistant", "content": response.content})
+        messages.append({"role": "user", "content": results})
+
+    return response.content[0].text
