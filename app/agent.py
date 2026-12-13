@@ -110,13 +110,16 @@ def ask(question):
     ai = anthropic.Anthropic()
     messages = [{"role": "user", "content": question}]
 
-    response = ai.messages.create(model="claude-sonnet-5-5",
-                                  max_tokens=1024,
-                                  tools=TOOLS,
-                                  messages=messages,
-                                )
+    while True:
+        response = ai.messages.create(model="claude-sonnet-5-5",
+                                      max_tokens=1024,
+                                      tools=TOOLS,
+                                      messages=messages,
+                                    )
 
-    if response.stop_reason == "tool_use":
+        if response.stop_reason != "tool_use":
+            return response.content[0].text
+
         results = []
         for block in response.content:
             if block.type == "tool_use":
@@ -125,5 +128,3 @@ def ask(question):
 
         messages.append({"role": "assistant", "content": response.content})
         messages.append({"role": "user", "content": results})
-
-    return response.content[0].text
