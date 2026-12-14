@@ -7,6 +7,9 @@ The AI only understands the question and picks a tool. All numbers are calculate
 <img width="580" height="579" alt="image" src="https://github.com/user-attachments/assets/fb65ed89-55a8-481f-8e85-c8263b543f9a" />
 
 
+The fallback tool answered this one, so the assistant marks the result as unverified and asks the user to check it.
+
+
 ## Tech stack
 
 Python 3.13, FastAPI, requests, 1C OData, MCP (Model Context Protocol), Claude API (tool use), pytest
