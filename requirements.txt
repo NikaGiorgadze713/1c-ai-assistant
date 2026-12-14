@@ -1,0 +1,6 @@
+requests
+fastapi
+uvicorn
+anthropic
+mcp
+pytest
